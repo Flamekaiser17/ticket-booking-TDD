@@ -98,3 +98,67 @@ npx prisma db push
 # OR recommended for versioned migrations:
 npx prisma migrate dev --name init
 ```
+
+---
+
+## Entry 2
+
+### User Prompt
+
+```text
+Continue following all rules:
+- Append the exact verbatim prompt and your full response to `prompts/session-01-backend.md`.
+- Do NOT use any local database; run tests with `vitest` against the configured cloud PostgreSQL database (`DATABASE_URL`), cleaning up any test records created during tests so the cloud DB stays clean.
+- Follow Red-Green-Refactor with separate commits and end every commit with two blank lines and:
+Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>
+
+TASK 2 — AUTHENTICATION & ROLE-BASED ACCESS CONTROL (TDD WITH VITEST):
+1. RED PHASE: Write tests in `backend/tests/auth.test.ts` using `vitest` and `supertest`:
+   - `POST /api/auth/register`: creates user in cloud PostgreSQL, hashes password, returns 201 + token + user without `passwordHash`.
+   - `POST /api/auth/register`: rejects duplicate email (409) and invalid input (400).
+   - `POST /api/auth/login`: returns 200 + JWT token containing `{ userId, role }` for valid credentials; returns 401 for wrong password or unknown email.
+   - `authenticate` and `requireAdmin` middlewares: returns 401 without valid Bearer token and 403 when `USER` role accesses an `ADMIN` route.
+   Run `npm test` (Vitest) to see tests fail first, then commit (`test: add failing vitest tests for auth and RBAC`).
+2. GREEN PHASE: Implement `AuthService`, `AuthController`, `auth.routes.ts`, `authenticate` and `requireAdmin` middlewares, and centralized error handler. Run `npm test` until all tests pass, then commit (`feat: implement auth endpoints and RBAC middlewares`).
+3. REFACTOR PHASE: Refactor cleanly following SOLID principles, re-run `npm test`, and commit (`refactor: clean up auth service and middlewares`) if changes are made.
+```
+
+### Assistant Response
+
+Task 2 (Authentication & Role-Based Access Control) is complete using strict Red-Green-Refactor against the cloud Supabase PostgreSQL database.
+
+### What Was Implemented
+
+1. **Red Phase (`test:`)**
+   - Added [auth.test.ts](file:///d:/EVTBS/backend/tests/auth.test.ts) covering:
+     - `POST /api/auth/register` creating a user in Supabase PostgreSQL with `bcryptjs`-hashed `passwordHash`, returning `201` with `token`, `refreshToken`, and sanitized `user` (no `passwordHash`).
+     - Duplicate email rejection (`409`) and invalid payload rejection (`400`).
+     - `POST /api/auth/login` returning `200` + JWT access token with `{ userId, role }` for valid credentials, and `401` for wrong password or unknown email.
+     - `authenticate` and `requireAdmin` returning `401` when missing/invalid Bearer tokens (or when passing a refresh token as an access token), `403` when `USER` accesses an `ADMIN` route, and `200` for `ADMIN`.
+   - Test records use unique generated emails and are cleaned up in `afterAll` via `prisma.user.deleteMany`.
+   - Verified `npm test` failed on `auth.test.ts` before writing implementation code.
+
+2. **Green Phase (`feat:`)**
+   - **Data Layer**: [prisma.ts](file:///d:/EVTBS/backend/src/lib/prisma.ts) and [user.repository.ts](file:///d:/EVTBS/backend/src/repositories/user.repository.ts) (`IUserRepository` interface + `PrismaUserRepository`).
+   - **JWT & Service Layer**: [jwt.ts](file:///d:/EVTBS/backend/src/utils/jwt.ts) (using separate `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` secrets) and [auth.service.ts](file:///d:/EVTBS/backend/src/services/auth.service.ts) (`AuthService`).
+   - **HTTP, Validation & RBAC Middlewares**: [auth.controller.ts](file:///d:/EVTBS/backend/src/controllers/auth.controller.ts), [auth.routes.ts](file:///d:/EVTBS/backend/src/routes/auth.routes.ts), [auth.middleware.ts](file:///d:/EVTBS/backend/src/middlewares/auth.middleware.ts) (`authenticate`, `requireAdmin`), [errorHandler.ts](file:///d:/EVTBS/backend/src/middlewares/errorHandler.ts) (handling `AppError`, `ZodError`, and Prisma `P2002`), and [app.ts](file:///d:/EVTBS/backend/src/app.ts) (`/api/auth` mounted).
+   - Updated [.env.example](file:///d:/EVTBS/backend/.env.example) to document `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, and `JWT_REFRESH_EXPIRES_IN`.
+
+3. **Refactor Phase (`refactor:`)**
+   - Consolidated token secret/expiry resolution in [jwt.ts](file:///d:/EVTBS/backend/src/utils/jwt.ts) via `TOKEN_CONFIG` and parameterized helpers.
+   - Extracted [validate.middleware.ts](file:///d:/EVTBS/backend/src/middlewares/validate.middleware.ts) (`validateBody`) and [auth.validator.ts](file:///d:/EVTBS/backend/src/validators/auth.validator.ts) so controllers remain focused on HTTP mapping.
+   - Generalized role checking in [auth.middleware.ts](file:///d:/EVTBS/backend/src/middlewares/auth.middleware.ts) with `requireRole(...allowedRoles)` and derived `requireAdmin`.
+   - Extracted `normalizeEmail` in [auth.service.ts](file:///d:/EVTBS/backend/src/services/auth.service.ts).
+
+### Verification Results
+
+- `npm run build` (`tsc` in `backend/`): exited with code `0`.
+- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **2 test files passed, 13 tests passed** (`3` in [health.test.ts](file:///d:/EVTBS/backend/tests/health.test.ts), `10` in [auth.test.ts](file:///d:/EVTBS/backend/tests/auth.test.ts)).
+
+### Git Commits Created
+
+All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>`:
+- `39ae382` — `test: add failing vitest tests for auth and RBAC`
+- `835b119` — `feat: implement auth endpoints and RBAC middlewares`
+- `4dd5051` — `refactor: clean up auth service and middlewares`
+- Plus the `docs:` commit updating [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
