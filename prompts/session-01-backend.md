@@ -162,3 +162,67 @@ All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigr
 - `835b119` — `feat: implement auth endpoints and RBAC middlewares`
 - `4dd5051` — `refactor: clean up auth service and middlewares`
 - Plus the `docs:` commit updating [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
+
+---
+
+## Entry 3
+
+### User Prompt
+
+```text
+Continue following all rules:
+- Append the exact verbatim prompt and your full response to `prompts/session-01-backend.md`.
+- Do NOT use any local database; run tests with `vitest` against the configured cloud PostgreSQL database (`DATABASE_URL`), cleaning up any test records created during tests so the cloud DB stays clean (scope test cleanup to test-specific identifiers/records).
+- Follow strict Red-Green-Refactor with separate commits and end every commit with two blank lines and:
+Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>
+
+TASK 3 — EVENTS CRUD & SEARCH ENDPOINTS (TDD WITH VITEST):
+1. RED PHASE: Write comprehensive tests in `backend/tests/events.test.ts` using `vitest` and `supertest` covering:
+   - `POST /api/events` (Admin only): creates event with `eventCode`, `name`, `venue`, `category`, `dateTime`, `ticketPrice`, and `seatsAvailable`; returns 201. Rejects non-admin `USER` (403), unauthenticated requests (401), invalid/negative price or seats or past/invalid fields (400), and duplicate `eventCode` (409).
+   - `GET /api/events`: returns upcoming events (`dateTime > now`), excluding past events, for authenticated users.
+   - `GET /api/events/search`: filters upcoming events by `name` (partial, case-insensitive), `venue`, `category`, date range (`startDate`, `endDate`), and price range (`minPrice`, `maxPrice`).
+   - `PUT /api/events/:id` (Admin only): updates event details; rejects if updated `eventCode` conflicts with another existing event (409), returns 404 for unknown event ID, and rejects non-admin (403).
+   - `DELETE /api/events/:id` (Admin only): deletes an event; returns 404 if not found and 403 for non-admin.
+   Run `npm test` to confirm RED (tests fail before implementation), then commit (`test: add failing vitest tests for events CRUD and search`).
+2. GREEN PHASE: Implement repository/service/controller/routes following the existing clean layered architecture (`IEventRepository` / `PrismaEventRepository`, `EventService`, `EventController`, `event.routes.ts`, validator, and `/api/events` mounted in `app.ts`). Register `/api/events/search` BEFORE `/api/events/:id`. Run `npm test` until all tests pass, then commit (`feat: implement protected events CRUD and search endpoints`).
+3. REFACTOR PHASE: Extract clean query/filter building and validation helpers, ensure `npm run build` and `npm test` pass cleanly, and commit (`refactor: extract event filter and validation helpers`) if changes are made.
+```
+
+### Assistant Response
+
+Task 3 (Events CRUD & Search Endpoints) is complete following strict Red-Green-Refactor against the cloud Supabase PostgreSQL database.
+
+### What Was Implemented
+
+1. **Red Phase (`test:`)**
+   - Added [events.test.ts](file:///d:/EVTBS/backend/tests/events.test.ts) covering:
+     - `POST /api/events`: Admin creation (`201`), unauthenticated (`401`), non-admin `USER` (`403`), negative price/seats, past date, and empty field validation (`400`), and duplicate `eventCode` (`409`).
+     - `GET /api/events`: returns upcoming events (`dateTime > now`) and excludes past events for authenticated users (`401` when unauthenticated).
+     - `GET /api/events/search`: filters upcoming events by partial case-insensitive `name`, `venue`, `category`, `startDate`/`endDate`, and `minPrice`/`maxPrice` while excluding past events.
+     - `PUT /api/events/:id`: Admin updates (`200`), non-admin (`403`), unknown ID (`404`), and conflicting `eventCode` (`409`).
+     - `DELETE /api/events/:id`: Admin deletion (`200`), non-admin (`403`), and missing/already-deleted ID (`404`).
+   - All test events and users are scoped with unique run identifiers (`EVT-TEST-<runId>-` and `@evtbs-test.example.com`) and cleaned up in `afterAll`.
+   - Verified `npm test` failed on all 9 new tests (`404`) before implementation.
+
+2. **Green Phase (`feat:`)**
+   - **Validation**: [event.validator.ts](file:///d:/EVTBS/backend/src/validators/event.validator.ts) (`createEventSchema`, `updateEventSchema`, `searchEventsQuerySchema`).
+   - **Repository & Service**: [event.repository.ts](file:///d:/EVTBS/backend/src/repositories/event.repository.ts) (`IEventRepository`, `PrismaEventRepository`) and [event.service.ts](file:///d:/EVTBS/backend/src/services/event.service.ts) (`EventService`).
+   - **Controller & Routes**: [event.controller.ts](file:///d:/EVTBS/backend/src/controllers/event.controller.ts), [event.routes.ts](file:///d:/EVTBS/backend/src/routes/event.routes.ts) (`/search` registered before `/:id`), and `/api/events` mounted in [app.ts](file:///d:/EVTBS/backend/src/app.ts).
+
+3. **Refactor Phase (`refactor:`)**
+   - Added `validateQuery` to [validate.middleware.ts](file:///d:/EVTBS/backend/src/middlewares/validate.middleware.ts) (storing parsed params on `req.validatedQuery` for Express 5 compatibility) and moved search query validation into [event.routes.ts](file:///d:/EVTBS/backend/src/routes/event.routes.ts).
+   - Derived `updateEventSchema` from `createEventSchema.partial()` with `nonEmptyText` helper in [event.validator.ts](file:///d:/EVTBS/backend/src/validators/event.validator.ts).
+   - Extracted [eventFilter.builder.ts](file:///d:/EVTBS/backend/src/repositories/eventFilter.builder.ts) (`buildUpcomingEventSearchWhere`, `buildDateTimeFilter`, `buildPriceFilter`) used by `PrismaEventRepository.searchUpcoming`.
+
+### Verification Results
+
+- `npm run build` (`tsc` in `backend/`): exited with code `0`.
+- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **3 test files passed, 22 tests passed** (`3` in [health.test.ts](file:///d:/EVTBS/backend/tests/health.test.ts), `10` in [auth.test.ts](file:///d:/EVTBS/backend/tests/auth.test.ts), `9` in [events.test.ts](file:///d:/EVTBS/backend/tests/events.test.ts)).
+
+### Git Commits Created
+
+All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>`:
+- `daccea7` — `test: add failing vitest tests for events CRUD and search`
+- `f058d80` — `feat: implement protected events CRUD and search endpoints`
+- `2c2b2ec` — `refactor: extract event filter and validation helpers`
+- Plus the `docs:` commit updating [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
