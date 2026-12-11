@@ -18,7 +18,9 @@ function AuthenticatedShell() {
     <div className="min-h-screen bg-[#FAF9F6] text-[#111318]">
       <Navbar activeView={effectiveView} onNavigate={setActiveView} />
       <main>
-        {effectiveView === 'events' && <EventsDashboard />}
+        {effectiveView === 'events' && (
+          <EventsDashboard onViewBookings={() => setActiveView('bookings')} />
+        )}
         {effectiveView === 'bookings' && (
           <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <div className="bg-white border border-[#E6E3DC] rounded-2xl p-8">

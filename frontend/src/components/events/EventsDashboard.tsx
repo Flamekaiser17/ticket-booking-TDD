@@ -2,10 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CalendarX2, Sparkles } from 'lucide-react';
 import { ApiError, apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
-import type { EventItem, EventSearchParams } from '../../types/api';
+import type { BookingItem, EventItem, EventSearchParams } from '../../types/api';
+import { BookingModal } from '../bookings/BookingModal';
 import { EventCard } from './EventCard';
 import { EventCardSkeleton } from './EventCardSkeleton';
 import { EventFilterBar } from './EventFilterBar';
+
+interface EventsDashboardProps {
+  onViewBookings?: () => void;
+}
 
 function hasActiveFilters(filters: EventSearchParams): boolean {
   return Boolean(
@@ -20,15 +25,15 @@ function hasActiveFilters(filters: EventSearchParams): boolean {
 }
 
 /**
- * Upcoming Events Dashboard with multi-criteria search, skeleton states, and ticket cards.
+ * Upcoming Events Dashboard with multi-criteria search, skeleton states, and booking modal.
  */
-export function EventsDashboard() {
+export function EventsDashboard({ onViewBookings }: EventsDashboardProps) {
   const { logout } = useAuth();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isFiltered, setIsFiltered] = useState(false);
-  const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
+  const [bookingEvent, setBookingEvent] = useState<EventItem | null>(null);
 
   const loadUpcoming = useCallback(async () => {
     setLoading(true);
@@ -75,6 +80,16 @@ export function EventsDashboard() {
     }
   };
 
+  const handleBookingConfirmed = (eventId: string, booking: BookingItem) => {
+    setEvents((prev) =>
+      prev.map((item) =>
+        item.id === eventId
+          ? { ...item, seatsAvailable: Math.max(0, item.seatsAvailable - booking.tickets) }
+          : item,
+      ),
+    );
+  };
+
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
       {/* Editorial Header */}
@@ -108,25 +123,6 @@ export function EventsDashboard() {
         onSearch={handleSearch}
         onReset={() => void loadUpcoming()}
       />
-
-      {selectedEvent && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-xl border border-[#E6E3DC] bg-white px-4 py-3 text-sm text-[#111318]"
-        >
-          <span>
-            Selected pass <strong className="font-mono">{selectedEvent.eventCode}</strong> —{' '}
-            <strong>{selectedEvent.name}</strong>. Ticket checkout modal will connect here next.
-          </span>
-          <button
-            type="button"
-            onClick={() => setSelectedEvent(null)}
-            className="text-xs font-semibold text-[#FF4D2D] hover:underline cursor-pointer shrink-0"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
 
       {error && (
         <div
@@ -180,10 +176,19 @@ export function EventsDashboard() {
             <EventCard
               key={event.id}
               event={event}
-              onBookClick={(clicked) => setSelectedEvent(clicked)}
+              onBookClick={(clicked) => setBookingEvent(clicked)}
             />
           ))}
         </div>
+      )}
+
+      {bookingEvent && (
+        <BookingModal
+          event={bookingEvent}
+          onClose={() => setBookingEvent(null)}
+          onBookingConfirmed={handleBookingConfirmed}
+          onViewBookings={onViewBookings}
+        />
       )}
     </section>
   );

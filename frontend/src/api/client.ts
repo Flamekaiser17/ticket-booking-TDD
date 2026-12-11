@@ -1,6 +1,7 @@
 import type {
   ApiErrorResponse,
   AuthResponse,
+  BookingItem,
   EventItem,
   EventSearchParams,
   LoginPayload,
@@ -129,6 +130,15 @@ export const apiClient = {
     search(params: EventSearchParams): Promise<EventItem[]> {
       const qs = buildSearchQueryString(params);
       return requestJson<EventItem[]>(`/events/search${qs}`);
+    },
+  },
+
+  bookings: {
+    book(eventId: string, tickets: number): Promise<BookingItem> {
+      return requestJson<BookingItem>(`/events/${eventId}/book`, {
+        method: 'POST',
+        body: JSON.stringify({ tickets }),
+      });
     },
   },
 };
