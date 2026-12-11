@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+const nonEmptyText = (field: string) => z.string().trim().min(1, `${field} is required`);
+
 const futureDateSchema = z
   .string()
   .trim()
@@ -11,34 +13,6 @@ const futureDateSchema = z
     message: 'dateTime must be in the future',
   });
 
-export const createEventSchema = z.object({
-  eventCode: z.string().trim().min(1, 'eventCode is required'),
-  name: z.string().trim().min(1, 'name is required'),
-  venue: z.string().trim().min(1, 'venue is required'),
-  category: z.string().trim().min(1, 'category is required'),
-  dateTime: futureDateSchema,
-  ticketPrice: z.number().finite().nonnegative('ticketPrice must be non-negative'),
-  seatsAvailable: z.number().int('seatsAvailable must be an integer').nonnegative('seatsAvailable must be non-negative'),
-});
-
-export const updateEventSchema = z
-  .object({
-    eventCode: z.string().trim().min(1, 'eventCode cannot be empty').optional(),
-    name: z.string().trim().min(1, 'name cannot be empty').optional(),
-    venue: z.string().trim().min(1, 'venue cannot be empty').optional(),
-    category: z.string().trim().min(1, 'category cannot be empty').optional(),
-    dateTime: futureDateSchema.optional(),
-    ticketPrice: z.number().finite().nonnegative('ticketPrice must be non-negative').optional(),
-    seatsAvailable: z
-      .number()
-      .int('seatsAvailable must be an integer')
-      .nonnegative('seatsAvailable must be non-negative')
-      .optional(),
-  })
-  .refine((data) => Object.keys(data).length > 0, {
-    message: 'At least one field must be provided for update',
-  });
-
 const optionalDateQuery = z
   .string()
   .trim()
@@ -48,6 +22,25 @@ const optionalDateQuery = z
   })
   .transform((val) => new Date(val))
   .optional();
+
+export const createEventSchema = z.object({
+  eventCode: nonEmptyText('eventCode'),
+  name: nonEmptyText('name'),
+  venue: nonEmptyText('venue'),
+  category: nonEmptyText('category'),
+  dateTime: futureDateSchema,
+  ticketPrice: z.number().finite().nonnegative('ticketPrice must be non-negative'),
+  seatsAvailable: z
+    .number()
+    .int('seatsAvailable must be an integer')
+    .nonnegative('seatsAvailable must be non-negative'),
+});
+
+export const updateEventSchema = createEventSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided for update',
+  });
 
 export const searchEventsQuerySchema = z
   .object({

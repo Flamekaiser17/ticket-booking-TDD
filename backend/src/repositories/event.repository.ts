@@ -1,5 +1,6 @@
-import type { Event, Prisma } from '@prisma/client';
+import type { Event } from '@prisma/client';
 import { prisma } from '../lib/prisma';
+import { buildUpcomingEventSearchWhere } from './eventFilter.builder';
 
 export interface CreateEventData {
   eventCode: string;
@@ -57,36 +58,8 @@ export class PrismaEventRepository implements IEventRepository {
   }
 
   async searchUpcoming(filters: EventSearchFilters, now: Date): Promise<Event[]> {
-    const dateTimeFilter: Prisma.DateTimeFilter = { gt: now };
-    if (filters.startDate) {
-      dateTimeFilter.gte = filters.startDate;
-    }
-    if (filters.endDate) {
-      dateTimeFilter.lte = filters.endDate;
-    }
-
-    const priceFilter: Prisma.FloatFilter = {};
-    if (filters.minPrice !== undefined) {
-      priceFilter.gte = filters.minPrice;
-    }
-    if (filters.maxPrice !== undefined) {
-      priceFilter.lte = filters.maxPrice;
-    }
-
-    const where: Prisma.EventWhereInput = {
-      dateTime: dateTimeFilter,
-      ...(filters.name ? { name: { contains: filters.name, mode: 'insensitive' } } : {}),
-      ...(filters.venue ? { venue: { contains: filters.venue, mode: 'insensitive' } } : {}),
-      ...(filters.category
-        ? { category: { equals: filters.category, mode: 'insensitive' } }
-        : {}),
-      ...(filters.minPrice !== undefined || filters.maxPrice !== undefined
-        ? { ticketPrice: priceFilter }
-        : {}),
-    };
-
     return prisma.event.findMany({
-      where,
+      where: buildUpcomingEventSearchWhere(filters, now),
       orderBy: { dateTime: 'asc' },
     });
   }

@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
 import type { EventService } from '../services/event.service';
-import {
-  searchEventsQuerySchema,
-  type CreateEventInput,
-  type UpdateEventInput,
+import type {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
 } from '../validators/event.validator';
 
 /**
@@ -23,7 +23,7 @@ export class EventController {
   };
 
   search = async (req: Request, res: Response): Promise<void> => {
-    const filters = searchEventsQuerySchema.parse(req.query);
+    const filters = (req.validatedQuery ?? {}) as SearchEventsQuery;
     const events = await this.eventService.searchUpcomingEvents(filters);
     res.status(200).json(events);
   };
