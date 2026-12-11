@@ -98,27 +98,38 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
         {/* Mobile Navigation Strip */}
         <nav
           aria-label="Mobile navigation"
-          className="flex md:hidden items-center gap-1.5 pb-3 overflow-x-auto"
+          className="flex md:hidden items-center justify-between gap-2 pb-3 overflow-x-auto"
         >
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigate(item.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${
-                  isActive
-                    ? 'bg-[#111318] text-[#FAF9F6]'
-                    : 'bg-white border border-[#E6E3DC] text-[#4B5563]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+          <div className="flex items-center gap-1.5">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeView === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'bg-[#111318] text-[#FAF9F6]'
+                      : 'bg-white border border-[#E6E3DC] text-[#4B5563]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <span
+            className={`font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-md shrink-0 ${
+              isAdmin
+                ? 'bg-[#FF4D2D]/12 text-[#E63E20] border border-[#FF4D2D]/25'
+                : 'bg-white text-[#4B5563] border border-[#E6E3DC]'
+            }`}
+          >
+            {user?.role}
+          </span>
         </nav>
       </div>
     </header>

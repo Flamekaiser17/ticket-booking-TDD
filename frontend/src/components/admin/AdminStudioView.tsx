@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   Calendar,
-  CheckCircle2,
   Loader2,
   MapPin,
   Pencil,
@@ -17,6 +16,7 @@ import { ApiError, apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import type { CreateEventPayload, EventItem } from '../../types/api';
 import { formatEventDateTime, formatINR } from '../../utils/formatters';
+import { StatusBanner } from '../common/StatusBanner';
 
 const EVENT_CATEGORIES = [
   'Concert',
@@ -158,6 +158,17 @@ export function AdminStudioView() {
   useEffect(() => {
     void loadEvents();
   }, [loadEvents]);
+
+  useEffect(() => {
+    if (!editingEvent) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !savingEdit) {
+        setEditingEvent(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [editingEvent, savingEdit]);
 
   const handleCreateSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -314,41 +325,19 @@ export function AdminStudioView() {
       </div>
 
       {statusNotice && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-        >
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span>{statusNotice}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setStatusNotice(null)}
-            className="text-xs font-semibold text-emerald-800 hover:underline cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
+        <StatusBanner
+          variant="success"
+          message={statusNotice}
+          onDismiss={() => setStatusNotice(null)}
+        />
       )}
 
       {actionError && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-            <span>{actionError}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
+        <StatusBanner
+          variant="error"
+          message={actionError}
+          onDismiss={() => setActionError(null)}
+        />
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

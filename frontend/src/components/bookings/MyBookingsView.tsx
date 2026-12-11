@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  AlertCircle,
   Ban,
   Calendar,
-  CheckCircle2,
   Clock,
   Loader2,
   MapPin,
@@ -15,6 +13,7 @@ import { ApiError, apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import type { BookingItem } from '../../types/api';
 import { formatEventDateTime, formatINR } from '../../utils/formatters';
+import { StatusBanner } from '../common/StatusBanner';
 
 interface MyBookingsViewProps {
   onExploreEvents?: () => void;
@@ -136,60 +135,27 @@ export function MyBookingsView({ onExploreEvents }: MyBookingsViewProps) {
       </div>
 
       {actionNotice && (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
-        >
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span>{actionNotice}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActionNotice(null)}
-            className="text-xs font-semibold text-emerald-800 hover:underline cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
+        <StatusBanner
+          variant="success"
+          message={actionNotice}
+          onDismiss={() => setActionNotice(null)}
+        />
       )}
 
       {actionError && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-            <span>{actionError}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActionError(null)}
-            className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
-          >
-            Dismiss
-          </button>
-        </div>
+        <StatusBanner
+          variant="error"
+          message={actionError}
+          onDismiss={() => setActionError(null)}
+        />
       )}
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800"
-        >
-          <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-            <span>{error}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadBookings()}
-            className="px-3 py-1.5 rounded-lg bg-white border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer"
-          >
-            Retry
-          </button>
-        </div>
+        <StatusBanner
+          variant="error"
+          message={error}
+          onRetry={() => void loadBookings()}
+        />
       )}
 
       {loading ? (

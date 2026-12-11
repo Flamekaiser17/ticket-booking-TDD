@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, CalendarX2, Sparkles } from 'lucide-react';
+import { CalendarX2, Sparkles } from 'lucide-react';
 import { ApiError, apiClient } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import type { BookingItem, EventItem, EventSearchParams } from '../../types/api';
 import { BookingModal } from '../bookings/BookingModal';
+import { StatusBanner } from '../common/StatusBanner';
 import { EventCard } from './EventCard';
 import { EventCardSkeleton } from './EventCardSkeleton';
 import { EventFilterBar } from './EventFilterBar';
@@ -125,22 +126,11 @@ export function EventsDashboard({ onViewBookings }: EventsDashboardProps) {
       />
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800"
-        >
-          <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-            <span>{error}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadUpcoming()}
-            className="px-3 py-1.5 rounded-lg bg-white border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-100 cursor-pointer shrink-0"
-          >
-            Retry
-          </button>
-        </div>
+        <StatusBanner
+          variant="error"
+          message={error}
+          onRetry={() => void loadUpcoming()}
+        />
       )}
 
       {loading ? (
