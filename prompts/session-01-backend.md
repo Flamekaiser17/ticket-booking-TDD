@@ -226,3 +226,79 @@ All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigr
 - `f058d80` — `feat: implement protected events CRUD and search endpoints`
 - `2c2b2ec` — `refactor: extract event filter and validation helpers`
 - Plus the `docs:` commit updating [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
+
+---
+
+## Entry 4
+
+### User Prompt
+
+```text
+Continue following all rules:
+- Append the exact verbatim prompt and your full response to `prompts/session-01-backend.md`.
+- Do NOT use any local database; run tests with `vitest` against the configured cloud PostgreSQL database (`DATABASE_URL`), scoping test data to unique run identifiers and cleaning up test records in `afterAll` so cloud DB stays clean.
+- Follow strict Red-Green-Refactor with separate commits and end every commit with two blank lines and:
+Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>
+
+TASK 4 — BOOKINGS, ADD SEATS & CANCELLATION WITH ACID TRANSACTIONS (TDD WITH VITEST):
+1. RED PHASE: Write comprehensive tests in `backend/tests/bookings.test.ts` using `vitest` and `supertest` covering every requirement and business rule:
+   - `POST /api/events/:id/book` (Authenticated):
+     * Books `tickets` (whole number >= 1), atomically decreases `event.seatsAvailable` by `tickets`, and creates a booking record with `userId`, `eventId`, `tickets`, `totalPrice` (snapshot of `event.ticketPrice * tickets` at booking time), `bookedAt`, and `status = CONFIRMED`.
+     * Rejects invalid ticket counts (`tickets <= 0`, non-integer like `1.5`, missing/non-number) with 400 and leaves `seatsAvailable` unchanged.
+     * Rejects when `tickets > event.seatsAvailable` (or event is sold out) with 400/409 and leaves `seatsAvailable` unchanged.
+     * Rejects booking a past event (`event.dateTime <= now`) with 400 and leaves `seatsAvailable` unchanged.
+     * Concurrency / race-condition test: fire multiple simultaneous booking requests competing for limited seats; verify total confirmed tickets never exceed initial `seatsAvailable` and `seatsAvailable` never goes negative.
+   - `POST /api/events/:id/add-seats` (Admin only):
+     * Adds `seats` (whole number >= 1) to `event.seatsAvailable`; rejects non-admin `USER` (403), unauthenticated (401), invalid seat count (400), or unknown event ID (404).
+   - `GET /api/bookings/me` (Authenticated):
+     * Returns only the logged-in user's bookings (with event details), never another user's bookings; returns 401 when unauthenticated.
+   - `POST /api/bookings/:id/cancel` (Authenticated):
+     * Marks booking as `CANCELLED` and atomically restores `booking.tickets` back to `event.seatsAvailable`.
+     * Rejects if a different user tries to cancel someone else's booking (403) and does not alter seats.
+     * Rejects cancelling an already `CANCELLED` booking a second time (400/409) and does not double-restore seats.
+     * Rejects cancelling after the event has started (`event.dateTime <= now`) (400) and does not restore seats.
+     * Returns 404 for unknown booking ID.
+   Run `npm test` to confirm RED (tests fail before implementation), then commit (`test: add failing vitest tests for bookings, add-seats, and cancellation`).
+2. GREEN PHASE: Implement `IBookingRepository` / `PrismaBookingRepository`, `BookingService`, `BookingController`, `booking.routes.ts`, validators, and mount booking routes in `app.ts`.
+   - Use Prisma `$transaction` and atomic conditional updates (e.g., `seatsAvailable: { gte: tickets }` when decrementing and `status: "CONFIRMED"` when cancelling) so concurrent bookings or double cancellations cannot corrupt seat counts.
+   Run `npm test` until all tests pass, then commit (`feat: implement ACID-compliant booking, add-seats, and cancellation endpoints`).
+3. REFACTOR PHASE: Extract clean transaction/validation helpers, ensure `npm run build` and `npm test` pass cleanly, and commit (`refactor: extract booking transaction and validation helpers`) if changes are made.
+```
+
+### Assistant Response
+
+Task 4 (Bookings, Add Seats & Cancellation with ACID Transactions) is complete using strict Red-Green-Refactor against the cloud Supabase PostgreSQL database.
+
+### What Was Implemented
+
+1. **Red Phase (`test:`)**
+   - Added [bookings.test.ts](file:///d:/EVTBS/backend/tests/bookings.test.ts) with 11 integration tests covering:
+     - `POST /api/events/:id/book`: atomic seat decrement, `totalPrice` snapshot preserved even if `event.ticketPrice` changes later, `CONFIRMED` status, validation of invalid ticket counts (`<= 0`, `1.5`, missing, string -> `400`), oversell rejection (`409`), past-event rejection (`400`), `401`/`404`, and a 5-way concurrent booking race-condition test verifying total booked tickets never exceed initial `seatsAvailable` and `seatsAvailable` never goes negative.
+     - `POST /api/events/:id/add-seats`: Admin seat replenishment (`200`), `401`, `403`, invalid seat count (`400`), and missing event (`404`).
+     - `GET /api/bookings/me`: returns only the authenticated user's bookings with `event` details (`401` when unauthenticated).
+     - `POST /api/bookings/:id/cancel`: marks booking `CANCELLED` and atomically restores `seatsAvailable`, rejects other users (`403`), double cancellation (`409` without double-restoring seats), past/started event (`400`), and unknown booking (`404`).
+   - All test bookings, events, and users are scoped to `BOOK-TEST-<runId>-` / `@evtbs-test.example.com` and cleaned up in `afterAll`.
+   - Verified `npm test` failed on the new booking endpoints before implementation.
+
+2. **Green Phase (`feat:`)**
+   - **Validation**: [booking.validator.ts](file:///d:/EVTBS/backend/src/validators/booking.validator.ts) (`bookTicketsSchema`, `addSeatsSchema`).
+   - **Repository (ACID Transactions)**: [booking.repository.ts](file:///d:/EVTBS/backend/src/repositories/booking.repository.ts) (`IBookingRepository`, `PrismaBookingRepository`) using `prisma.$transaction` with conditional `updateMany` guards (`seatsAvailable: { gte: tickets }` and `dateTime: { gt: now }` when booking; `status: BookingStatus.CONFIRMED` when cancelling).
+   - **Service, Controller & Routes**: [booking.service.ts](file:///d:/EVTBS/backend/src/services/booking.service.ts), [booking.controller.ts](file:///d:/EVTBS/backend/src/controllers/booking.controller.ts), [booking.routes.ts](file:///d:/EVTBS/backend/src/routes/booking.routes.ts) (`eventBookingRouter` and `bookingRouter`), mounted in [app.ts](file:///d:/EVTBS/backend/src/app.ts).
+
+3. **Refactor Phase (`refactor:`)**
+   - Extracted `runInTransaction` with cloud-friendly timeouts into [prisma.ts](file:///d:/EVTBS/backend/src/lib/prisma.ts).
+   - Extracted shared Zod primitives (`nonEmptyText`, `positiveWholeNumber`) into [common.validator.ts](file:///d:/EVTBS/backend/src/validators/common.validator.ts) and reused them in [booking.validator.ts](file:///d:/EVTBS/backend/src/validators/booking.validator.ts) and [event.validator.ts](file:///d:/EVTBS/backend/src/validators/event.validator.ts).
+   - Extracted `assertEventNotStarted` and `calculateTotalPrice` helpers in [booking.repository.ts](file:///d:/EVTBS/backend/src/repositories/booking.repository.ts).
+
+### Verification Results
+
+- `npm run build` (`tsc` in `backend/`): exited with code `0`.
+- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **4 test files passed, 33 tests passed** (`3` in [health.test.ts](file:///d:/EVTBS/backend/tests/health.test.ts), `10` in [auth.test.ts](file:///d:/EVTBS/backend/tests/auth.test.ts), `9` in [events.test.ts](file:///d:/EVTBS/backend/tests/events.test.ts), `11` in [bookings.test.ts](file:///d:/EVTBS/backend/tests/bookings.test.ts)).
+
+### Git Commits Created
+
+All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>`:
+- `4c99502` — `test: add failing vitest tests for bookings, add-seats, and cancellation`
+- `74dd4f3` — `feat: implement ACID-compliant booking, add-seats, and cancellation endpoints`
+- `f09b87c` — `refactor: extract booking transaction and validation helpers`
+- Plus the `docs:` commit updating [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
