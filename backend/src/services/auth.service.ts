@@ -31,6 +31,10 @@ export interface AuthResult {
 
 const SALT_ROUNDS = 10;
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 /**
  * Strips sensitive fields such as passwordHash before exposing a User record.
  */
@@ -63,8 +67,8 @@ export class AuthService {
   constructor(private readonly userRepository: IUserRepository) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
-    const normalizedEmail = input.email.trim().toLowerCase();
-    const existing = await this.userRepository.findByEmail(normalizedEmail);
+    const email = normalizeEmail(input.email);
+    const existing = await this.userRepository.findByEmail(email);
     if (existing) {
       throw new ConflictError('An account with this email already exists');
     }
@@ -72,7 +76,7 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);
     const createdUser = await this.userRepository.create({
       name: input.name.trim(),
-      email: normalizedEmail,
+      email,
       passwordHash,
       role: Role.USER,
     });
@@ -81,8 +85,8 @@ export class AuthService {
   }
 
   async login(input: LoginInput): Promise<AuthResult> {
-    const normalizedEmail = input.email.trim().toLowerCase();
-    const user = await this.userRepository.findByEmail(normalizedEmail);
+    const email = normalizeEmail(input.email);
+    const user = await this.userRepository.findByEmail(email);
     if (!user) {
       throw new UnauthorizedError('Invalid email or password');
     }

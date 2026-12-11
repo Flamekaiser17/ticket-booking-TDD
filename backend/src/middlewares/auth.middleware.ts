@@ -36,18 +36,25 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
 }
 
 /**
+ * Builds an authorization middleware restricting access to users with any of the allowed roles.
+ */
+export function requireRole(...allowedRoles: Role[]) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      next(new UnauthorizedError('Authentication required'));
+      return;
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      next(new ForbiddenError('Insufficient permissions'));
+      return;
+    }
+
+    next();
+  };
+}
+
+/**
  * Ensures the authenticated user holds the ADMIN role.
  */
-export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
-  if (!req.user) {
-    next(new UnauthorizedError('Authentication required'));
-    return;
-  }
-
-  if (req.user.role !== Role.ADMIN) {
-    next(new ForbiddenError('Admin privileges required'));
-    return;
-  }
-
-  next();
-}
+export const requireAdmin = requireRole(Role.ADMIN);

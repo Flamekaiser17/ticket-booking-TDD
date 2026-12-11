@@ -7,36 +7,51 @@ export interface AuthTokenPayload {
   role: Role;
 }
 
-function getAccessSecret(): string {
-  const secret = process.env.JWT_ACCESS_SECRET ?? process.env.JWT_SECRET;
+type TokenKind = 'access' | 'refresh';
+
+const TOKEN_CONFIG: Record<
+  TokenKind,
+  { secretEnv: string; expiresEnv: string; defaultExpiresIn: string }
+> = {
+  access: {
+    secretEnv: 'JWT_ACCESS_SECRET',
+    expiresEnv: 'JWT_ACCESS_EXPIRES_IN',
+    defaultExpiresIn: '15m',
+  },
+  refresh: {
+    secretEnv: 'JWT_REFRESH_SECRET',
+    expiresEnv: 'JWT_REFRESH_EXPIRES_IN',
+    defaultExpiresIn: '7d',
+  },
+};
+
+function getTokenSecret(kind: TokenKind): string {
+  const { secretEnv } = TOKEN_CONFIG[kind];
+  const secret = process.env[secretEnv] ?? process.env.JWT_SECRET;
   if (!secret) {
-    throw new Error('JWT_ACCESS_SECRET is not configured');
+    throw new Error(`${secretEnv} is not configured`);
   }
   return secret;
 }
 
-function getRefreshSecret(): string {
-  const secret = process.env.JWT_REFRESH_SECRET ?? process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_REFRESH_SECRET is not configured');
-  }
-  return secret;
+function signToken(kind: TokenKind, payload: AuthTokenPayload): string {
+  const { expiresEnv, defaultExpiresIn } = TOKEN_CONFIG[kind];
+  const expiresIn = (process.env[expiresEnv] ?? defaultExpiresIn) as jwt.SignOptions['expiresIn'];
+  return jwt.sign(payload, getTokenSecret(kind), { expiresIn });
 }
 
 /**
  * Signs a short-lived JWT access token containing userId and role.
  */
 export function signAccessToken(payload: AuthTokenPayload): string {
-  const expiresIn = (process.env.JWT_ACCESS_EXPIRES_IN ?? '15m') as jwt.SignOptions['expiresIn'];
-  return jwt.sign(payload, getAccessSecret(), { expiresIn });
+  return signToken('access', payload);
 }
 
 /**
  * Signs a long-lived JWT refresh token containing userId and role.
  */
 export function signRefreshToken(payload: AuthTokenPayload): string {
-  const expiresIn = (process.env.JWT_REFRESH_EXPIRES_IN ?? '7d') as jwt.SignOptions['expiresIn'];
-  return jwt.sign(payload, getRefreshSecret(), { expiresIn });
+  return signToken('refresh', payload);
 }
 
 /**
@@ -44,7 +59,7 @@ export function signRefreshToken(payload: AuthTokenPayload): string {
  */
 export function verifyAccessToken(token: string): AuthTokenPayload {
   try {
-    const decoded = jwt.verify(token, getAccessSecret()) as jwt.JwtPayload;
+    const decoded = jwt.verify(token, getTokenSecret('access')) as jwt.JwtPayload;
     if (
       typeof decoded !== 'object' ||
       decoded === null ||
