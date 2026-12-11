@@ -1,0 +1,69 @@
+# Session 02 — Frontend Development
+
+## Entry 1
+
+### User Prompt
+
+```text
+You are building the frontend SPA for the "Event Ticket Booking System" TDD Kata in `frontend/` using React, TypeScript, Vite, and Tailwind CSS, connecting to our existing Express + PostgreSQL backend API (`/api`).
+
+STRICT PROCESS & GIT RULES:
+1. Prompt Logging Rule: Append the exact verbatim user prompt and your full response to `prompts/session-02-frontend.md` (create the file at root `prompts/` if it does not exist; never summarize or edit).
+2. Local Commits Only (NO PUSH): Create clean, atomic local git commits for each logical step, and end EVERY commit message with two blank lines followed by:
+Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>
+CRITICAL: Do NOT run `git push`. Leave pushing to me after I visually verify the UI in my browser.
+3. Anti-Generic UI Design Direction ("StagePass — Editorial Box-Office"):
+   - Avoid generic AI purple/blue gradients or bland SaaS templates.
+   - Use a warm alabaster background (`#FAF9F6`), crisp white ticket cards (`#FFFFFF`) with subtle `1px solid #E6E3DC` borders, deep obsidian typography (`#111318`), vibrant vermilion/coral primary CTAs (`#FF4D2D`, hover `#E63E20`), and emerald/amber seat status badges.
+   - Load Google Fonts `Plus Jakarta Sans` (headings/UI) and `JetBrains Mono` (event codes, dates, prices, seat counters) in `index.html`.
+   - Design event cards like physical/digital concert & theatre passes: monospace `eventCode` badge, category pill, crisp date/venue metadata, visual seat availability meter, and perforated/dashed ticket stub footer.
+
+FRONTEND TASK 1 — SETUP, API CLIENT, AUTH & EVENTS DISCOVERY:
+1. Inside `frontend/`, scaffold a Vite + React + TypeScript + Tailwind CSS app (install `lucide-react` for crisp icons, plus `vitest` and `@testing-library/react` / `jsdom` if adding UI unit tests). Configure Vite proxy or `VITE_API_BASE_URL` (defaulting to `http://localhost:5000/api` or matching backend port) and ensure CORS works smoothly with `backend/`. Commit (`chore: initialize React, TypeScript, and Tailwind frontend with StagePass design system`).
+2. Build a typed API client (`frontend/src/api/client.ts`) and `AuthContext` (`frontend/src/context/AuthContext.tsx`) that persists JWT token and user profile (`id`, `name`, `email`, `role`) in `localStorage`, attaches `Authorization: Bearer <token>` automatically, and surfaces clear backend validation/domain error messages. Commit (`feat: implement typed API client and JWT auth context`).
+3. Build a distinctive split-screen Authentication experience (`Login` and `Register` tabs/views) featuring a bold editorial StagePass showcase panel on desktop and clean form validation + loading/error feedback on all viewports. Commit (`feat: build editorial split-screen login and registration pages`).
+4. Build the authenticated Top Navbar (brand mark, user name + role pill, navigation tabs for `Explore Events`, `My Bookings`, and `Admin Studio` when `role === 'ADMIN'`, plus Logout) and the **Upcoming Events Dashboard**:
+   - Fetches `GET /api/events` on load with clean skeleton loaders.
+   - Interactive Filter & Search Bar calling `GET /api/events/search` with filters for `name`, `venue`, `category` (All, Concert, Conference, Sports, Theatre, etc.), date range (`startDate`, `endDate`), and price range (`minPrice`, `maxPrice`), plus a "Reset Filters" button.
+   - Ticket-stub Event Cards displaying `eventCode`, `name`, `venue`, `category`, formatted `dateTime`, `ticketPrice` (formatted in INR `₹`), `seatsAvailable` bar, and a primary `Book Tickets` action button (explicitly disabled with clear label `"Sold Out"` when `seatsAvailable === 0` or `"Event Started"` when `new Date(dateTime) <= new Date()`).
+   Commit (`feat: build upcoming events dashboard with multi-criteria search and ticket cards`).
+5. Verify `npm run build` in `frontend/` succeeds with zero TypeScript/Vite errors, and log this prompt + your response in `prompts/session-02-frontend.md` (`docs: log frontend task 1 prompt and response`). Do NOT push to GitHub.
+```
+
+### Assistant Response
+
+Frontend Task 1 is complete. The **StagePass — Editorial Box-Office** SPA is scaffolded in `frontend/`, connected to the Express `/api` backend, tested, built cleanly, and committed locally without pushing.
+
+### What Was Built
+
+1. **Vite + React + TypeScript + Tailwind + StagePass Design System**
+   - Configured [package.json](file:///d:/EVTBS/frontend/package.json) with React 19, TypeScript, Vite, Tailwind CSS v4 (`@tailwindcss/vite`), `lucide-react`, `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, and `jsdom`.
+   - Configured [vite.config.ts](file:///d:/EVTBS/frontend/vite.config.ts) with an `/api` proxy targeting `http://localhost:4000` (matching the backend port) and created [.env.example](file:///d:/EVTBS/frontend/.env.example) for optional `VITE_API_BASE_URL` overrides.
+   - Loaded `Plus Jakarta Sans` and `JetBrains Mono` in [index.html](file:///d:/EVTBS/frontend/index.html) and defined StagePass theme tokens (`#FAF9F6`, `#FFFFFF`, `#E6E3DC`, `#111318`, `#FF4D2D`, `#E63E20`, and `.ticket-perforation`) in [index.css](file:///d:/EVTBS/frontend/src/index.css).
+
+2. **Typed API Client & JWT AuthContext**
+   - Defined strict API types in [api.ts](file:///d:/EVTBS/frontend/src/types/api.ts) and implemented `apiClient` + `ApiError` in [client.ts](file:///d:/EVTBS/frontend/src/api/client.ts) with automatic `Authorization: Bearer <token>` injection, `VITE_API_BASE_URL` / `/api` base handling, date-range query serialization, and backend validation/domain error extraction.
+   - Implemented [AuthContext.tsx](file:///d:/EVTBS/frontend/src/context/AuthContext.tsx) persisting `stagepass_token` and `stagepass_user` in `localStorage`, plus unit tests in [AuthContext.test.tsx](file:///d:/EVTBS/frontend/src/context/AuthContext.test.tsx).
+
+3. **Editorial Split-Screen Auth Experience**
+   - Built [AuthScreen.tsx](file:///d:/EVTBS/frontend/src/components/auth/AuthScreen.tsx) with a dark obsidian editorial box-office showcase panel (sample StagePass ticket stub & guarantees) on desktop and a clean `Sign In` / `Create Account` card with client-side validation, password visibility toggle, loading states, and error alerts.
+   - Added component tests in [AuthScreen.test.tsx](file:///d:/EVTBS/frontend/src/components/auth/AuthScreen.test.tsx).
+
+4. **Top Navbar & Upcoming Events Dashboard**
+   - Built [Navbar.tsx](file:///d:/EVTBS/frontend/src/components/layout/Navbar.tsx) showing brand mark, `Explore Events`, `My Bookings`, role-gated `Admin Studio` (`role === 'ADMIN'`), user identity/role pill, and `Logout`.
+   - Built [EventsDashboard.tsx](file:///d:/EVTBS/frontend/src/components/events/EventsDashboard.tsx), [EventFilterBar.tsx](file:///d:/EVTBS/frontend/src/components/events/EventFilterBar.tsx), [EventCard.tsx](file:///d:/EVTBS/frontend/src/components/events/EventCard.tsx), [EventCardSkeleton.tsx](file:///d:/EVTBS/frontend/src/components/events/EventCardSkeleton.tsx), [formatters.ts](file:///d:/EVTBS/frontend/src/utils/formatters.ts), and wired them in [App.tsx](file:///d:/EVTBS/frontend/src/App.tsx).
+   - Added [EventsDashboard.test.tsx](file:///d:/EVTBS/frontend/src/components/events/EventsDashboard.test.tsx) verifying `GET /api/events`, `GET /api/events/search`, `Reset Filters`, `"Sold Out"` / `"Event Started"` disabled buttons, and `ADMIN`-only tab visibility.
+
+### Verification Results
+
+- `npm test` (in `frontend/`): **3 test files passed, 7 tests passed** (`2` in [AuthContext.test.tsx](file:///d:/EVTBS/frontend/src/context/AuthContext.test.tsx), `2` in [AuthScreen.test.tsx](file:///d:/EVTBS/frontend/src/components/auth/AuthScreen.test.tsx), `3` in [EventsDashboard.test.tsx](file:///d:/EVTBS/frontend/src/components/events/EventsDashboard.test.tsx)).
+- `npm run build` (`tsc -b && vite build` in `frontend/`): exited with code `0`, producing production bundle in `frontend/dist/`.
+
+### Local Git Commits Created (Not Pushed)
+
+All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>`:
+- `4094722` — `chore: initialize React, TypeScript, and Tailwind frontend with StagePass design system`
+- `cef9238` — `feat: implement typed API client and JWT auth context`
+- `030781b` — `feat: build editorial split-screen login and registration pages`
+- `2524078` — `feat: build upcoming events dashboard with multi-criteria search and ticket cards`
+- Plus the `docs:` commit adding [session-02-frontend.md](file:///d:/EVTBS/prompts/session-02-frontend.md).
