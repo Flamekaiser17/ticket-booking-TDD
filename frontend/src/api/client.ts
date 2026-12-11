@@ -140,5 +140,15 @@ export const apiClient = {
         body: JSON.stringify({ tickets }),
       });
     },
+
+    myBookings(): Promise<BookingItem[]> {
+      return requestJson<BookingItem[]>('/bookings/me');
+    },
+
+    cancel(bookingId: string): Promise<BookingItem> {
+      return requestJson<BookingItem>(`/bookings/${bookingId}/cancel`, {
+        method: 'POST',
+      });
+    },
   },
 };
