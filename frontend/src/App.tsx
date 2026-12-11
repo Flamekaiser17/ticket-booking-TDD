@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AdminStudioView } from './components/admin/AdminStudioView';
 import { AuthScreen } from './components/auth/AuthScreen';
 import { MyBookingsView } from './components/bookings/MyBookingsView';
 import { EventsDashboard } from './components/events/EventsDashboard';
@@ -25,19 +26,7 @@ function AuthenticatedShell() {
         {effectiveView === 'bookings' && (
           <MyBookingsView onExploreEvents={() => setActiveView('events')} />
         )}
-        {effectiveView === 'admin' && isAdmin && (
-          <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div className="bg-white border border-[#E6E3DC] rounded-2xl p-8">
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#FF4D2D] font-semibold">
-                Box-Office Management
-              </p>
-              <h1 className="mt-2 text-2xl font-bold">Admin Studio</h1>
-              <p className="mt-2 text-sm text-[#5C626E]">
-                Event creation, updates, deletion, and seat replenishment will be wired in the next step.
-              </p>
-            </div>
-          </section>
-        )}
+        {effectiveView === 'admin' && isAdmin && <AdminStudioView />}
       </main>
     </div>
   );

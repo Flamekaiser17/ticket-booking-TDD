@@ -2,10 +2,12 @@ import type {
   ApiErrorResponse,
   AuthResponse,
   BookingItem,
+  CreateEventPayload,
   EventItem,
   EventSearchParams,
   LoginPayload,
   RegisterPayload,
+  UpdateEventPayload,
 } from '../types/api';
 
 export const TOKEN_STORAGE_KEY = 'stagepass_token';
@@ -130,6 +132,33 @@ export const apiClient = {
     search(params: EventSearchParams): Promise<EventItem[]> {
       const qs = buildSearchQueryString(params);
       return requestJson<EventItem[]>(`/events/search${qs}`);
+    },
+
+    create(payload: CreateEventPayload): Promise<EventItem> {
+      return requestJson<EventItem>('/events', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    update(eventId: string, payload: UpdateEventPayload): Promise<EventItem> {
+      return requestJson<EventItem>(`/events/${eventId}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+    },
+
+    delete(eventId: string): Promise<{ message: string }> {
+      return requestJson<{ message: string }>(`/events/${eventId}`, {
+        method: 'DELETE',
+      });
+    },
+
+    addSeats(eventId: string, seats: number): Promise<EventItem> {
+      return requestJson<EventItem>(`/events/${eventId}/add-seats`, {
+        method: 'POST',
+        body: JSON.stringify({ seats }),
+      });
     },
   },
 
