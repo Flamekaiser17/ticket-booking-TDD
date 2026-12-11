@@ -5,7 +5,7 @@ import {
   ForbiddenError,
   NotFoundError,
 } from '../errors/AppError';
-import { prisma } from '../lib/prisma';
+import { prisma, runInTransaction } from '../lib/prisma';
 
 export type BookingWithEvent = Prisma.BookingGetPayload<{ include: { event: true } }>;
 
@@ -16,26 +16,33 @@ export interface IBookingRepository {
   cancelBookingAtomically(userId: string, bookingId: string): Promise<Booking>;
 }
 
-const TX_OPTIONS = {
-  maxWait: 10000,
-  timeout: 15000,
-};
+function assertEventNotStarted(eventDateTime: Date, now: Date, message: string): void {
+  if (eventDateTime.getTime() <= now.getTime()) {
+    throw new BadRequestError(message);
+  }
+}
+
+function calculateTotalPrice(ticketPrice: number, tickets: number): number {
+  return Number((ticketPrice * tickets).toFixed(2));
+}
 
 /**
  * Prisma-backed repository handling ACID booking, seat replenishment, and cancellation transactions.
  */
 export class PrismaBookingRepository implements IBookingRepository {
   async bookTicketsAtomically(userId: string, eventId: string, tickets: number): Promise<Booking> {
-    return prisma.$transaction(async (tx) => {
+    return runInTransaction(async (tx) => {
       const event = await tx.event.findUnique({ where: { id: eventId } });
       if (!event) {
         throw new NotFoundError('Event not found');
       }
 
       const now = new Date();
-      if (event.dateTime.getTime() <= now.getTime()) {
-        throw new BadRequestError('Cannot book tickets for a past or already started event');
-      }
+      assertEventNotStarted(
+        event.dateTime,
+        now,
+        'Cannot book tickets for a past or already started event',
+      );
 
       const decremented = await tx.event.updateMany({
         where: {
@@ -52,21 +59,20 @@ export class PrismaBookingRepository implements IBookingRepository {
         throw new ConflictError('Insufficient seats available for this event');
       }
 
-      const totalPrice = Number((event.ticketPrice * tickets).toFixed(2));
       return tx.booking.create({
         data: {
           userId,
           eventId,
           tickets,
-          totalPrice,
+          totalPrice: calculateTotalPrice(event.ticketPrice, tickets),
           status: BookingStatus.CONFIRMED,
         },
       });
-    }, TX_OPTIONS);
+    });
   }
 
   async addSeatsToEvent(eventId: string, seats: number): Promise<Event> {
-    return prisma.$transaction(async (tx) => {
+    return runInTransaction(async (tx) => {
       const existing = await tx.event.findUnique({ where: { id: eventId } });
       if (!existing) {
         throw new NotFoundError('Event not found');
@@ -78,7 +84,7 @@ export class PrismaBookingRepository implements IBookingRepository {
           seatsAvailable: { increment: seats },
         },
       });
-    }, TX_OPTIONS);
+    });
   }
 
   async findUserBookings(userId: string): Promise<BookingWithEvent[]> {
@@ -90,7 +96,7 @@ export class PrismaBookingRepository implements IBookingRepository {
   }
 
   async cancelBookingAtomically(userId: string, bookingId: string): Promise<Booking> {
-    return prisma.$transaction(async (tx) => {
+    return runInTransaction(async (tx) => {
       const booking = await tx.booking.findUnique({
         where: { id: bookingId },
         include: { event: true },
@@ -108,9 +114,11 @@ export class PrismaBookingRepository implements IBookingRepository {
         throw new ConflictError('Booking is already cancelled');
       }
 
-      if (booking.event.dateTime.getTime() <= Date.now()) {
-        throw new BadRequestError('Cannot cancel a booking after the event has started');
-      }
+      assertEventNotStarted(
+        booking.event.dateTime,
+        new Date(),
+        'Cannot cancel a booking after the event has started',
+      );
 
       const updated = await tx.booking.updateMany({
         where: {
@@ -135,6 +143,6 @@ export class PrismaBookingRepository implements IBookingRepository {
       });
 
       return tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
-    }, TX_OPTIONS);
+    });
   }
 }

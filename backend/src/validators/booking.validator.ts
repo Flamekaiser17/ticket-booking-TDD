@@ -1,10 +1,5 @@
 import { z } from 'zod';
-
-const positiveWholeNumber = (field: string) =>
-  z
-    .number({ message: `${field} must be a whole number` })
-    .int(`${field} must be a whole number`)
-    .min(1, `${field} must be at least 1`);
+import { positiveWholeNumber } from './common.validator';
 
 export const bookTicketsSchema = z.object({
   tickets: positiveWholeNumber('tickets'),

@@ -1,6 +1,5 @@
 import { z } from 'zod';
-
-const nonEmptyText = (field: string) => z.string().trim().min(1, `${field} is required`);
+import { nonEmptyText } from './common.validator';
 
 const futureDateSchema = z
   .string()
