@@ -1,4 +1,6 @@
+import { Prisma } from '@prisma/client';
 import type { NextFunction, Request, Response } from 'express';
+import { ZodError } from 'zod';
 import { AppError, NotFoundError } from '../errors/AppError';
 
 /**
@@ -9,7 +11,7 @@ export function notFoundHandler(req: Request, _res: Response, next: NextFunction
 }
 
 /**
- * Global Express error-handling middleware translating AppError instances to JSON responses.
+ * Global Express error-handling middleware translating domain, validation, and Prisma errors to JSON responses.
  */
 export function errorHandler(
   err: Error,
@@ -19,6 +21,20 @@ export function errorHandler(
 ): void {
   if (err instanceof AppError) {
     res.status(err.statusCode).json({ error: err.message });
+    return;
+  }
+
+  if (err instanceof ZodError) {
+    const details = err.issues.map((issue) => issue.message);
+    res.status(400).json({
+      error: details[0] ?? 'Validation failed',
+      details,
+    });
+    return;
+  }
+
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    res.status(409).json({ error: 'A record with this unique value already exists' });
     return;
   }
 
