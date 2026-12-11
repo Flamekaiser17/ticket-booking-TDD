@@ -1,0 +1,54 @@
+export type UserRole = 'USER' | 'ADMIN';
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  createdAt?: string;
+}
+
+export interface AuthResponse {
+  user: UserProfile;
+  token: string;
+  refreshToken?: string;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+}
+
+export interface EventItem {
+  id: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface EventSearchParams {
+  name?: string;
+  venue?: string;
+  category?: string;
+  startDate?: string;
+  endDate?: string;
+  minPrice?: string;
+  maxPrice?: string;
+}
+
+export interface ApiErrorResponse {
+  error?: string;
+  details?: string[];
+}
