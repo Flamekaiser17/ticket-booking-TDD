@@ -4,8 +4,10 @@
   "description": "Event Ticket Booking System Backend (TDD Kata)",
   "main": "dist/server.js",
   "scripts": {
-    "build": "tsc",
+    "build": "prisma generate && tsc",
+    "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
+    "postinstall": "prisma generate",
     "test": "vitest run"
   },
   "keywords": [],
