@@ -33,12 +33,12 @@ Phase 1 (GitHub Actions CI/CD & Production Deployment Readiness) is complete, ve
 ### What Was Configured
 
 1. **Production Scripts, CORS Origin Handling & Environment Docs**
-   - Updated [package.json](file:///d:/EVTBS/backend/package.json) with `"build": "prisma generate && tsc"`, `"start": "node dist/server.js"`, and `"postinstall": "prisma generate"` (alongside existing `"dev"` and `"test"`). Confirmed [package.json](file:///d:/EVTBS/frontend/package.json) already has `"build": "tsc -b && vite build"`, `"preview": "vite preview"`, and `"test": "vitest run"`.
-   - Created [cors.ts](file:///d:/EVTBS/backend/src/config/cors.ts) (`parseAllowedOrigins`, `buildCorsOptions`) supporting single or comma-separated `FRONTEND_URL` origins with trailing-slash normalization, falling back to `http://localhost:5173` in local dev and allowing non-browser/Supertest requests without an `Origin` header. Wired it into [app.ts](file:///d:/EVTBS/backend/src/app.ts).
-   - Updated [backend/.env.example](file:///d:/EVTBS/backend/.env.example) and [frontend/.env.example](file:///d:/EVTBS/frontend/.env.example) documenting `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, optional `JWT_SECRET` fallback, `FRONTEND_URL`, `PORT`, and `VITE_API_BASE_URL`.
+   - Updated [package.json](../backend/package.json) with `"build": "prisma generate && tsc"`, `"start": "node dist/server.js"`, and `"postinstall": "prisma generate"` (alongside existing `"dev"` and `"test"`). Confirmed [package.json](../frontend/package.json) already has `"build": "tsc -b && vite build"`, `"preview": "vite preview"`, and `"test": "vitest run"`.
+   - Created [cors.ts](../backend/src/config/cors.ts) (`parseAllowedOrigins`, `buildCorsOptions`) supporting single or comma-separated `FRONTEND_URL` origins with trailing-slash normalization, falling back to `http://localhost:5173` in local dev and allowing non-browser/Supertest requests without an `Origin` header. Wired it into [app.ts](../backend/src/app.ts).
+   - Updated [backend/.env.example](../backend/.env.example) and [frontend/.env.example](../frontend/.env.example) documenting `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN`, optional `JWT_SECRET` fallback, `FRONTEND_URL`, `PORT`, and `VITE_API_BASE_URL`.
 
 2. **GitHub Actions CI Workflow**
-   - Created [ci.yml](file:///d:/EVTBS/.github/workflows/ci.yml) triggered on `push` and `pull_request` to `main`:
+   - Created [ci.yml](../.github/workflows/ci.yml) triggered on `push` and `pull_request` to `main`:
      - **`frontend-ci`**: Node 20 with npm cache (`frontend/package-lock.json`), `npm ci`, `npm test`, and `npm run build`.
      - **`backend-ci`**: PostgreSQL 16 (`postgres:16-alpine`) service container with `pg_isready` health check, Node 20 with npm cache (`backend/package-lock.json`), `npm ci`, `npx prisma generate`, `npx prisma db push`, `npm run build`, and `npm test`.
 
@@ -52,4 +52,4 @@ Phase 1 (GitHub Actions CI/CD & Production Deployment Readiness) is complete, ve
 All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigravity@users.noreply.github.com>`:
 - `ed22f90` — `chore: configure production build scripts and CORS origin handling for deployment`
 - `5429796` — `ci: add GitHub Actions workflow for automated frontend and backend tests and builds`
-- Plus the `docs:` commit adding [session-03-cicd-deploy-docs.md](file:///d:/EVTBS/prompts/session-03-cicd-deploy-docs.md).
+- Plus the `docs:` commit adding [session-03-cicd-deploy-docs.md](../prompts/session-03-cicd-deploy-docs.md).

@@ -38,24 +38,24 @@ Task 1 is complete. The repository, backend foundation, cloud Supabase Prisma se
 ### What Was Created & Configured
 
 1. **Root Structure & Git Repository**
-   - Initialized a fresh Git repository on branch `main` at `d:/EVTBS`.
-   - Created [.gitignore](file:///d:/EVTBS/.gitignore) ignoring `node_modules/`, `.env`, `.env.*` (with `!.env.example`), `dist/`, `build/`, `coverage/`, logs, and OS files.
-   - Created `frontend/` placeholder ([.gitkeep](file:///d:/EVTBS/frontend/.gitkeep)), `prompts/` ([session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md)), and `backend/`.
+   - Initialized a fresh Git repository on branch `main` at `<repo-root>`.
+   - Created [.gitignore](../.gitignore) ignoring `node_modules/`, `.env`, `.env.*` (with `!.env.example`), `dist/`, `build/`, `coverage/`, logs, and OS files.
+   - Created `frontend/` placeholder ([.gitkeep](../frontend/.gitkeep)), `prompts/` ([session-01-backend.md](../prompts/session-01-backend.md)), and `backend/`.
 
 2. **Backend Project, Dependencies & Scripts**
-   - Created [package.json](file:///d:/EVTBS/backend/package.json) with runtime dependencies (`@prisma/client`, `bcryptjs`, `cors`, `dotenv`, `express`, `jsonwebtoken`, `zod`) and dev dependencies (`vitest`, `supertest`, `@types/supertest`, `@types/express`, `@types/cors`, `@types/bcryptjs`, `@types/jsonwebtoken`, `prisma`, `typescript`, `tsx`). Note: `prisma` and `@prisma/client` are aligned on `^6.19.3` so standard `url = env("DATABASE_URL")` in `schema.prisma` and `new PrismaClient()` work without extra adapter packages.
+   - Created [package.json](../backend/package.json) with runtime dependencies (`@prisma/client`, `bcryptjs`, `cors`, `dotenv`, `express`, `jsonwebtoken`, `zod`) and dev dependencies (`vitest`, `supertest`, `@types/supertest`, `@types/express`, `@types/cors`, `@types/bcryptjs`, `@types/jsonwebtoken`, `prisma`, `typescript`, `tsx`). Note: `prisma` and `@prisma/client` are aligned on `^6.19.3` so standard `url = env("DATABASE_URL")` in `schema.prisma` and `new PrismaClient()` work without extra adapter packages.
    - Configured scripts: `"build": "tsc"`, `"dev": "tsx watch src/server.ts"`, `"test": "vitest run"`.
-   - Configured [tsconfig.json](file:///d:/EVTBS/backend/tsconfig.json) and [vitest.config.ts](file:///d:/EVTBS/backend/vitest.config.ts).
+   - Configured [tsconfig.json](../backend/tsconfig.json) and [vitest.config.ts](../backend/vitest.config.ts).
 
 3. **Environment Configuration & Prisma Schema**
-   - Created [.env.example](file:///d:/EVTBS/backend/.env.example) documenting both Supabase pooled (`?pgbouncer=true`) and direct `DATABASE_URL` formats plus `JWT_SECRET` and `PORT`.
-   - Created gitignored [.env](file:///d:/EVTBS/backend/.env) ready for your Supabase `DATABASE_URL` and `JWT_SECRET`.
-   - Created [schema.prisma](file:///d:/EVTBS/backend/prisma/schema.prisma) for PostgreSQL with `Role` (`USER`, `ADMIN`), `BookingStatus` (`CONFIRMED`, `CANCELLED`), `User`, `Event`, and `Booking` models and relations.
+   - Created [.env.example](../backend/.env.example) documenting both Supabase pooled (`?pgbouncer=true`) and direct `DATABASE_URL` formats plus `JWT_SECRET` and `PORT`.
+   - Created gitignored [.env](../backend/.env) ready for your Supabase `DATABASE_URL` and `JWT_SECRET`.
+   - Created [schema.prisma](../backend/prisma/schema.prisma) for PostgreSQL with `Role` (`USER`, `ADMIN`), `BookingStatus` (`CONFIRMED`, `CANCELLED`), `User`, `Event`, and `Booking` models and relations.
    - Ran `npx prisma generate`, producing Prisma Client `v6.19.3` in `backend/node_modules/@prisma/client`.
 
 4. **TDD Foundation (Red → Green)**
-   - **Red (`test:`)**: Added [health.test.ts](file:///d:/EVTBS/backend/tests/health.test.ts) covering `GET /health`, 404 JSON error responses, and Prisma `Role`/`BookingStatus` enums; verified it failed prior to implementation.
-   - **Green (`feat:`)**: Implemented [AppError.ts](file:///d:/EVTBS/backend/src/errors/AppError.ts), [errorHandler.ts](file:///d:/EVTBS/backend/src/middlewares/errorHandler.ts), [health.controller.ts](file:///d:/EVTBS/backend/src/controllers/health.controller.ts), [health.routes.ts](file:///d:/EVTBS/backend/src/routes/health.routes.ts), [app.ts](file:///d:/EVTBS/backend/src/app.ts), and [server.ts](file:///d:/EVTBS/backend/src/server.ts).
+   - **Red (`test:`)**: Added [health.test.ts](../backend/tests/health.test.ts) covering `GET /health`, 404 JSON error responses, and Prisma `Role`/`BookingStatus` enums; verified it failed prior to implementation.
+   - **Green (`feat:`)**: Implemented [AppError.ts](../backend/src/errors/AppError.ts), [errorHandler.ts](../backend/src/middlewares/errorHandler.ts), [health.controller.ts](../backend/src/controllers/health.controller.ts), [health.routes.ts](../backend/src/routes/health.routes.ts), [app.ts](../backend/src/app.ts), and [server.ts](../backend/src/server.ts).
 
 ### Verification Results
 
@@ -68,7 +68,7 @@ All commits include two blank lines followed by `Co-authored-by: Antigravity AI 
 - `3de3508` — `chore: initialize project structure, backend setup, and Prisma schema`
 - `e38b11d` — `test: add failing foundation tests for health endpoint, error handling, and Prisma enums`
 - `8ce8f76` — `feat: implement Express app foundation, custom errors, and health endpoint`
-- Plus the `docs:` commit adding [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
+- Plus the `docs:` commit adding [session-01-backend.md](../prompts/session-01-backend.md).
 
 ---
 
@@ -77,7 +77,7 @@ All commits include two blank lines followed by `Co-authored-by: Antigravity AI 
 #### 1. Link and Push to a New Public GitHub Repository
 
 1. Create a new **public** repository on GitHub (without initializing a README, `.gitignore`, or license).
-2. From `d:\EVTBS`, run:
+2. From `<repo-root>`, run:
 
 ```powershell
 git remote add origin https://github.com/<your-username>/<your-repo-name>.git
@@ -87,9 +87,9 @@ git push -u origin main
 
 #### 2. Push the Prisma Schema to Supabase
 
-1. Open [backend/.env](file:///d:/EVTBS/backend/.env) and set `DATABASE_URL` to your Supabase PostgreSQL **direct** connection string (port `5432`) and set a strong `JWT_SECRET`.
+1. Open [backend/.env](../backend/.env) and set `DATABASE_URL` to your Supabase PostgreSQL **direct** connection string (port `5432`) and set a strong `JWT_SECRET`.
    - If you use Supabase's transaction pooler (`6543` with `?pgbouncer=true`) at runtime, use the direct `5432` URL (or a separate `DIRECT_URL` if needed later) when running schema migrations.
-2. From `d:\EVTBS\backend`, push the schema or create your initial migration:
+2. From `<repo-root>\backend`, push the schema or create your initial migration:
 
 ```powershell
 # Quick schema sync (no migration history files created):
@@ -130,7 +130,7 @@ Task 2 (Authentication & Role-Based Access Control) is complete using strict Red
 ### What Was Implemented
 
 1. **Red Phase (`test:`)**
-   - Added [auth.test.ts](file:///d:/EVTBS/backend/tests/auth.test.ts) covering:
+   - Added [auth.test.ts](../backend/tests/auth.test.ts) covering:
      - `POST /api/auth/register` creating a user in Supabase PostgreSQL with `bcryptjs`-hashed `passwordHash`, returning `201` with `token`, `refreshToken`, and sanitized `user` (no `passwordHash`).
      - Duplicate email rejection (`409`) and invalid payload rejection (`400`).
      - `POST /api/auth/login` returning `200` + JWT access token with `{ userId, role }` for valid credentials, and `401` for wrong password or unknown email.
@@ -139,21 +139,21 @@ Task 2 (Authentication & Role-Based Access Control) is complete using strict Red
    - Verified `npm test` failed on `auth.test.ts` before writing implementation code.
 
 2. **Green Phase (`feat:`)**
-   - **Data Layer**: [prisma.ts](file:///d:/EVTBS/backend/src/lib/prisma.ts) and [user.repository.ts](file:///d:/EVTBS/backend/src/repositories/user.repository.ts) (`IUserRepository` interface + `PrismaUserRepository`).
-   - **JWT & Service Layer**: [jwt.ts](file:///d:/EVTBS/backend/src/utils/jwt.ts) (using separate `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` secrets) and [auth.service.ts](file:///d:/EVTBS/backend/src/services/auth.service.ts) (`AuthService`).
-   - **HTTP, Validation & RBAC Middlewares**: [auth.controller.ts](file:///d:/EVTBS/backend/src/controllers/auth.controller.ts), [auth.routes.ts](file:///d:/EVTBS/backend/src/routes/auth.routes.ts), [auth.middleware.ts](file:///d:/EVTBS/backend/src/middlewares/auth.middleware.ts) (`authenticate`, `requireAdmin`), [errorHandler.ts](file:///d:/EVTBS/backend/src/middlewares/errorHandler.ts) (handling `AppError`, `ZodError`, and Prisma `P2002`), and [app.ts](file:///d:/EVTBS/backend/src/app.ts) (`/api/auth` mounted).
-   - Updated [.env.example](file:///d:/EVTBS/backend/.env.example) to document `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, and `JWT_REFRESH_EXPIRES_IN`.
+   - **Data Layer**: [prisma.ts](../backend/src/lib/prisma.ts) and [user.repository.ts](../backend/src/repositories/user.repository.ts) (`IUserRepository` interface + `PrismaUserRepository`).
+   - **JWT & Service Layer**: [jwt.ts](../backend/src/utils/jwt.ts) (using separate `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` secrets) and [auth.service.ts](../backend/src/services/auth.service.ts) (`AuthService`).
+   - **HTTP, Validation & RBAC Middlewares**: [auth.controller.ts](../backend/src/controllers/auth.controller.ts), [auth.routes.ts](../backend/src/routes/auth.routes.ts), [auth.middleware.ts](../backend/src/middlewares/auth.middleware.ts) (`authenticate`, `requireAdmin`), [errorHandler.ts](../backend/src/middlewares/errorHandler.ts) (handling `AppError`, `ZodError`, and Prisma `P2002`), and [app.ts](../backend/src/app.ts) (`/api/auth` mounted).
+   - Updated [.env.example](../backend/.env.example) to document `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES_IN`, and `JWT_REFRESH_EXPIRES_IN`.
 
 3. **Refactor Phase (`refactor:`)**
-   - Consolidated token secret/expiry resolution in [jwt.ts](file:///d:/EVTBS/backend/src/utils/jwt.ts) via `TOKEN_CONFIG` and parameterized helpers.
-   - Extracted [validate.middleware.ts](file:///d:/EVTBS/backend/src/middlewares/validate.middleware.ts) (`validateBody`) and [auth.validator.ts](file:///d:/EVTBS/backend/src/validators/auth.validator.ts) so controllers remain focused on HTTP mapping.
-   - Generalized role checking in [auth.middleware.ts](file:///d:/EVTBS/backend/src/middlewares/auth.middleware.ts) with `requireRole(...allowedRoles)` and derived `requireAdmin`.
-   - Extracted `normalizeEmail` in [auth.service.ts](file:///d:/EVTBS/backend/src/services/auth.service.ts).
+   - Consolidated token secret/expiry resolution in [jwt.ts](../backend/src/utils/jwt.ts) via `TOKEN_CONFIG` and parameterized helpers.
+   - Extracted [validate.middleware.ts](../backend/src/middlewares/validate.middleware.ts) (`validateBody`) and [auth.validator.ts](../backend/src/validators/auth.validator.ts) so controllers remain focused on HTTP mapping.
+   - Generalized role checking in [auth.middleware.ts](../backend/src/middlewares/auth.middleware.ts) with `requireRole(...allowedRoles)` and derived `requireAdmin`.
+   - Extracted `normalizeEmail` in [auth.service.ts](../backend/src/services/auth.service.ts).
 
 ### Verification Results
 
 - `npm run build` (`tsc` in `backend/`): exited with code `0`.
-- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **2 test files passed, 13 tests passed** (`3` in [health.test.ts](file:///d:/EVTBS/backend/tests/health.test.ts), `10` in [auth.test.ts](file:///d:/EVTBS/backend/tests/auth.test.ts)).
+- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **2 test files passed, 13 tests passed** (`3` in [health.test.ts](../backend/tests/health.test.ts), `10` in [auth.test.ts](../backend/tests/auth.test.ts)).
 
 ### Git Commits Created
 
@@ -161,7 +161,7 @@ All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigr
 - `39ae382` — `test: add failing vitest tests for auth and RBAC`
 - `835b119` — `feat: implement auth endpoints and RBAC middlewares`
 - `4dd5051` — `refactor: clean up auth service and middlewares`
-- Plus the `docs:` commit updating [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
+- Plus the `docs:` commit updating [session-01-backend.md](../prompts/session-01-backend.md).
 
 ---
 
@@ -195,7 +195,7 @@ Task 3 (Events CRUD & Search Endpoints) is complete following strict Red-Green-R
 ### What Was Implemented
 
 1. **Red Phase (`test:`)**
-   - Added [events.test.ts](file:///d:/EVTBS/backend/tests/events.test.ts) covering:
+   - Added [events.test.ts](../backend/tests/events.test.ts) covering:
      - `POST /api/events`: Admin creation (`201`), unauthenticated (`401`), non-admin `USER` (`403`), negative price/seats, past date, and empty field validation (`400`), and duplicate `eventCode` (`409`).
      - `GET /api/events`: returns upcoming events (`dateTime > now`) and excludes past events for authenticated users (`401` when unauthenticated).
      - `GET /api/events/search`: filters upcoming events by partial case-insensitive `name`, `venue`, `category`, `startDate`/`endDate`, and `minPrice`/`maxPrice` while excluding past events.
@@ -205,19 +205,19 @@ Task 3 (Events CRUD & Search Endpoints) is complete following strict Red-Green-R
    - Verified `npm test` failed on all 9 new tests (`404`) before implementation.
 
 2. **Green Phase (`feat:`)**
-   - **Validation**: [event.validator.ts](file:///d:/EVTBS/backend/src/validators/event.validator.ts) (`createEventSchema`, `updateEventSchema`, `searchEventsQuerySchema`).
-   - **Repository & Service**: [event.repository.ts](file:///d:/EVTBS/backend/src/repositories/event.repository.ts) (`IEventRepository`, `PrismaEventRepository`) and [event.service.ts](file:///d:/EVTBS/backend/src/services/event.service.ts) (`EventService`).
-   - **Controller & Routes**: [event.controller.ts](file:///d:/EVTBS/backend/src/controllers/event.controller.ts), [event.routes.ts](file:///d:/EVTBS/backend/src/routes/event.routes.ts) (`/search` registered before `/:id`), and `/api/events` mounted in [app.ts](file:///d:/EVTBS/backend/src/app.ts).
+   - **Validation**: [event.validator.ts](../backend/src/validators/event.validator.ts) (`createEventSchema`, `updateEventSchema`, `searchEventsQuerySchema`).
+   - **Repository & Service**: [event.repository.ts](../backend/src/repositories/event.repository.ts) (`IEventRepository`, `PrismaEventRepository`) and [event.service.ts](../backend/src/services/event.service.ts) (`EventService`).
+   - **Controller & Routes**: [event.controller.ts](../backend/src/controllers/event.controller.ts), [event.routes.ts](../backend/src/routes/event.routes.ts) (`/search` registered before `/:id`), and `/api/events` mounted in [app.ts](../backend/src/app.ts).
 
 3. **Refactor Phase (`refactor:`)**
-   - Added `validateQuery` to [validate.middleware.ts](file:///d:/EVTBS/backend/src/middlewares/validate.middleware.ts) (storing parsed params on `req.validatedQuery` for Express 5 compatibility) and moved search query validation into [event.routes.ts](file:///d:/EVTBS/backend/src/routes/event.routes.ts).
-   - Derived `updateEventSchema` from `createEventSchema.partial()` with `nonEmptyText` helper in [event.validator.ts](file:///d:/EVTBS/backend/src/validators/event.validator.ts).
-   - Extracted [eventFilter.builder.ts](file:///d:/EVTBS/backend/src/repositories/eventFilter.builder.ts) (`buildUpcomingEventSearchWhere`, `buildDateTimeFilter`, `buildPriceFilter`) used by `PrismaEventRepository.searchUpcoming`.
+   - Added `validateQuery` to [validate.middleware.ts](../backend/src/middlewares/validate.middleware.ts) (storing parsed params on `req.validatedQuery` for Express 5 compatibility) and moved search query validation into [event.routes.ts](../backend/src/routes/event.routes.ts).
+   - Derived `updateEventSchema` from `createEventSchema.partial()` with `nonEmptyText` helper in [event.validator.ts](../backend/src/validators/event.validator.ts).
+   - Extracted [eventFilter.builder.ts](../backend/src/repositories/eventFilter.builder.ts) (`buildUpcomingEventSearchWhere`, `buildDateTimeFilter`, `buildPriceFilter`) used by `PrismaEventRepository.searchUpcoming`.
 
 ### Verification Results
 
 - `npm run build` (`tsc` in `backend/`): exited with code `0`.
-- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **3 test files passed, 22 tests passed** (`3` in [health.test.ts](file:///d:/EVTBS/backend/tests/health.test.ts), `10` in [auth.test.ts](file:///d:/EVTBS/backend/tests/auth.test.ts), `9` in [events.test.ts](file:///d:/EVTBS/backend/tests/events.test.ts)).
+- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **3 test files passed, 22 tests passed** (`3` in [health.test.ts](../backend/tests/health.test.ts), `10` in [auth.test.ts](../backend/tests/auth.test.ts), `9` in [events.test.ts](../backend/tests/events.test.ts)).
 
 ### Git Commits Created
 
@@ -225,7 +225,7 @@ All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigr
 - `daccea7` — `test: add failing vitest tests for events CRUD and search`
 - `f058d80` — `feat: implement protected events CRUD and search endpoints`
 - `2c2b2ec` — `refactor: extract event filter and validation helpers`
-- Plus the `docs:` commit updating [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
+- Plus the `docs:` commit updating [session-01-backend.md](../prompts/session-01-backend.md).
 
 ---
 
@@ -272,7 +272,7 @@ Task 4 (Bookings, Add Seats & Cancellation with ACID Transactions) is complete u
 ### What Was Implemented
 
 1. **Red Phase (`test:`)**
-   - Added [bookings.test.ts](file:///d:/EVTBS/backend/tests/bookings.test.ts) with 11 integration tests covering:
+   - Added [bookings.test.ts](../backend/tests/bookings.test.ts) with 11 integration tests covering:
      - `POST /api/events/:id/book`: atomic seat decrement, `totalPrice` snapshot preserved even if `event.ticketPrice` changes later, `CONFIRMED` status, validation of invalid ticket counts (`<= 0`, `1.5`, missing, string -> `400`), oversell rejection (`409`), past-event rejection (`400`), `401`/`404`, and a 5-way concurrent booking race-condition test verifying total booked tickets never exceed initial `seatsAvailable` and `seatsAvailable` never goes negative.
      - `POST /api/events/:id/add-seats`: Admin seat replenishment (`200`), `401`, `403`, invalid seat count (`400`), and missing event (`404`).
      - `GET /api/bookings/me`: returns only the authenticated user's bookings with `event` details (`401` when unauthenticated).
@@ -281,19 +281,19 @@ Task 4 (Bookings, Add Seats & Cancellation with ACID Transactions) is complete u
    - Verified `npm test` failed on the new booking endpoints before implementation.
 
 2. **Green Phase (`feat:`)**
-   - **Validation**: [booking.validator.ts](file:///d:/EVTBS/backend/src/validators/booking.validator.ts) (`bookTicketsSchema`, `addSeatsSchema`).
-   - **Repository (ACID Transactions)**: [booking.repository.ts](file:///d:/EVTBS/backend/src/repositories/booking.repository.ts) (`IBookingRepository`, `PrismaBookingRepository`) using `prisma.$transaction` with conditional `updateMany` guards (`seatsAvailable: { gte: tickets }` and `dateTime: { gt: now }` when booking; `status: BookingStatus.CONFIRMED` when cancelling).
-   - **Service, Controller & Routes**: [booking.service.ts](file:///d:/EVTBS/backend/src/services/booking.service.ts), [booking.controller.ts](file:///d:/EVTBS/backend/src/controllers/booking.controller.ts), [booking.routes.ts](file:///d:/EVTBS/backend/src/routes/booking.routes.ts) (`eventBookingRouter` and `bookingRouter`), mounted in [app.ts](file:///d:/EVTBS/backend/src/app.ts).
+   - **Validation**: [booking.validator.ts](../backend/src/validators/booking.validator.ts) (`bookTicketsSchema`, `addSeatsSchema`).
+   - **Repository (ACID Transactions)**: [booking.repository.ts](../backend/src/repositories/booking.repository.ts) (`IBookingRepository`, `PrismaBookingRepository`) using `prisma.$transaction` with conditional `updateMany` guards (`seatsAvailable: { gte: tickets }` and `dateTime: { gt: now }` when booking; `status: BookingStatus.CONFIRMED` when cancelling).
+   - **Service, Controller & Routes**: [booking.service.ts](../backend/src/services/booking.service.ts), [booking.controller.ts](../backend/src/controllers/booking.controller.ts), [booking.routes.ts](../backend/src/routes/booking.routes.ts) (`eventBookingRouter` and `bookingRouter`), mounted in [app.ts](../backend/src/app.ts).
 
 3. **Refactor Phase (`refactor:`)**
-   - Extracted `runInTransaction` with cloud-friendly timeouts into [prisma.ts](file:///d:/EVTBS/backend/src/lib/prisma.ts).
-   - Extracted shared Zod primitives (`nonEmptyText`, `positiveWholeNumber`) into [common.validator.ts](file:///d:/EVTBS/backend/src/validators/common.validator.ts) and reused them in [booking.validator.ts](file:///d:/EVTBS/backend/src/validators/booking.validator.ts) and [event.validator.ts](file:///d:/EVTBS/backend/src/validators/event.validator.ts).
-   - Extracted `assertEventNotStarted` and `calculateTotalPrice` helpers in [booking.repository.ts](file:///d:/EVTBS/backend/src/repositories/booking.repository.ts).
+   - Extracted `runInTransaction` with cloud-friendly timeouts into [prisma.ts](../backend/src/lib/prisma.ts).
+   - Extracted shared Zod primitives (`nonEmptyText`, `positiveWholeNumber`) into [common.validator.ts](../backend/src/validators/common.validator.ts) and reused them in [booking.validator.ts](../backend/src/validators/booking.validator.ts) and [event.validator.ts](../backend/src/validators/event.validator.ts).
+   - Extracted `assertEventNotStarted` and `calculateTotalPrice` helpers in [booking.repository.ts](../backend/src/repositories/booking.repository.ts).
 
 ### Verification Results
 
 - `npm run build` (`tsc` in `backend/`): exited with code `0`.
-- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **4 test files passed, 33 tests passed** (`3` in [health.test.ts](file:///d:/EVTBS/backend/tests/health.test.ts), `10` in [auth.test.ts](file:///d:/EVTBS/backend/tests/auth.test.ts), `9` in [events.test.ts](file:///d:/EVTBS/backend/tests/events.test.ts), `11` in [bookings.test.ts](file:///d:/EVTBS/backend/tests/bookings.test.ts)).
+- `npm test` (`vitest run` in `backend/` against Supabase PostgreSQL): **4 test files passed, 33 tests passed** (`3` in [health.test.ts](../backend/tests/health.test.ts), `10` in [auth.test.ts](../backend/tests/auth.test.ts), `9` in [events.test.ts](../backend/tests/events.test.ts), `11` in [bookings.test.ts](../backend/tests/bookings.test.ts)).
 
 ### Git Commits Created
 
@@ -301,4 +301,4 @@ All commits end with two blank lines and `Co-authored-by: Antigravity AI <antigr
 - `4c99502` — `test: add failing vitest tests for bookings, add-seats, and cancellation`
 - `74dd4f3` — `feat: implement ACID-compliant booking, add-seats, and cancellation endpoints`
 - `f09b87c` — `refactor: extract booking transaction and validation helpers`
-- Plus the `docs:` commit updating [session-01-backend.md](file:///d:/EVTBS/prompts/session-01-backend.md).
+- Plus the `docs:` commit updating [session-01-backend.md](../prompts/session-01-backend.md).
